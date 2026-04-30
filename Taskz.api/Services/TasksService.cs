@@ -1,71 +1,72 @@
 ﻿using AutoMapper;
-using Microsoft.EntityFrameworkCore;
-using Taskz.api.Data;
 using Taskz.api.Dtos;
 using Taskz.api.Models;
+using Taskz.api.Repositories.Interfaces;
 using Taskz.api.Services.Interfaces;
 
 namespace Taskz.api.Services
 {
-    public class TasksService(DataService dataService, IMapper mapper) : ITasksService
+    public class TaskService : ITasksService
     {
-        public async Task<TaskWork> CreateTaskAsync(TaskRequestDto task)
+        private readonly ITaskRepository _repository;
+        private readonly IMapper _mapper;
+
+        public TaskService(ITaskRepository repository, IMapper mapper)
         {
-            if (task is null) return null!;
-            var taskwork = mapper.Map<TaskWork>(task);
-            taskwork.Id = Guid.NewGuid();
-            taskwork.TaskNumber = dataService.Tasks.Count() + 1;
+            _repository = repository;
+            _mapper = mapper;
+        }
 
-            var response = await dataService.Tasks.AddAsync(taskwork);
+        public async Task<TaskWork?> CreateTaskAsync(TaskRequestDto task)
+        {
+            var taskWork = _mapper.Map<TaskWork>(task);
 
-            await dataService.SaveChangesAsync();
+            taskWork.Id = Guid.NewGuid();
 
-            return response.Entity;
+            // optional: if you still want TaskNumber
+            var allTasks = await _repository.GetAllAsync();
+
+            return await _repository.CreateAsync(taskWork);
         }
 
         public async Task<bool> DeleteTaskAsync(string id)
         {
-            if (string.IsNullOrEmpty(id)) return false;
-            var task = await GetTaskByIdAsync(id);
-            if (task is null) return false;
-            var result = dataService.Tasks.Remove(task);
-            await dataService.SaveChangesAsync();
-            return result is not null;
+            return await _repository.DeleteAsync(id);
         }
 
         public async Task<IEnumerable<TaskWork>> GetAllTasksAsync()
         {
-            return await dataService.Tasks.ToListAsync();
+            return await _repository.GetAllAsync();
         }
 
-        public async Task<TaskWork> GetTaskByNameAsync(string name)
+        public async Task<TaskWork?> GetTaskByNameAsync(string name)
         {
-            var task = await dataService.Tasks.FirstOrDefaultAsync(t => t.TaskName == name);
-            if (task is null) return null!;
-            return task;
+            var tasks = await _repository.GetAllAsync();
+            return tasks.FirstOrDefault(t => t.TaskName == name);
         }
 
-        public async Task<TaskWork> GetTaskByIdAsync(string id)
+        public async Task<TaskWork?> GetTaskByIdAsync(string id)
         {
-            var task = await dataService.Tasks.FirstOrDefaultAsync(t => Convert.ToString(t.Id) == id);
-            if (task is null) return null!;
-            return task;
+            return await _repository.GetByIdAsync(id);
         }
 
-        public async Task<TaskWork> UpdateTaskAsync(string id, TaskRequestDto task)
+        public async Task<TaskWork?> UpdateTaskAsync(string id, TaskRequestDto task)
         {
-            if (task is null || string.IsNullOrEmpty(task.TaskName)) return null!;
-            var taskdb = await GetTaskByIdAsync(id);
-            if (taskdb is null) return null!;
-            taskdb.TaskName = task.TaskName;
-            taskdb.ShortDescription = task.ShortDescription;
-            taskdb.LongDescription = task.LongDescription;
-            taskdb.StartDate = task.StartDate;
-            taskdb.EndDate = task.EndDate;
-            taskdb.TaskStatus = task.TaskStatus;
+            if (task == null || string.IsNullOrEmpty(task.TaskName))
+                return null!;
 
-            await dataService.SaveChangesAsync();
-            return taskdb;
+            var existing = await _repository.GetByIdAsync(id);
+            if (existing == null)
+                return null!;
+
+            existing.TaskName = task.TaskName;
+            existing.ShortDescription = task.ShortDescription;
+            existing.LongDescription = task.LongDescription;
+            existing.StartDate = task.StartDate;
+            existing.EndDate = task.EndDate;
+            existing.TaskStatus = task.TaskStatus;
+
+            return await _repository.UpdateAsync(id, existing);
         }
     }
 }

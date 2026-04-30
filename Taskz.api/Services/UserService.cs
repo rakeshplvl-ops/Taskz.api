@@ -12,7 +12,7 @@ using Taskz.api.Services.Interfaces;
 
 namespace Taskz.api.Services
 {
-    public class UserService(DataService service, IConfiguration config) : IUserService
+    public class UserService(TaskDbContext service, IConfiguration config) : IUserService
     {
         public async Task<UserResponseDto> LoginUserAsync(UserRequestDto user)
         {
@@ -56,7 +56,7 @@ namespace Taskz.api.Services
             var RefreshToken = GenerateRefreshTokenNumber(user);
 
             user.RefreshToken = RefreshToken;
-            user.RefreshTokenExpiryTime = DateTime.UtcNow.AddMinutes(50);
+            user.RefreshTokenExpiryTime = DateTime.UtcNow.AddMinutes(30);
             await service.SaveChangesAsync();
             return RefreshToken;
         }
@@ -89,7 +89,7 @@ namespace Taskz.api.Services
                 issuer: issuer,
                 audience: audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(10),
+                expires: DateTime.UtcNow.AddMinutes(5),
                 signingCredentials: creds
                 );
             return new JwtSecurityTokenHandler().WriteToken(token);
@@ -108,6 +108,34 @@ namespace Taskz.api.Services
                 Role = User.Role
             };
             return response;
+        }
+
+        public async Task<GetUserByRefreshTokenResponseDto> UpdateUserAsync(UpdateUserDto updatedUser)
+        {
+            var user = await service.Users.FindAsync(updatedUser.Id);
+            if (user == null) return null!;
+
+            if (!string.IsNullOrEmpty(updatedUser.Name)) user.Name = updatedUser.Name;
+            if (!string.IsNullOrEmpty(updatedUser.Email)) user.Email = updatedUser.Email;
+            if (!string.IsNullOrEmpty(updatedUser.Role)) user.Role = updatedUser.Role;
+
+            await service.SaveChangesAsync();
+
+            return new GetUserByRefreshTokenResponseDto()
+            {
+                Id = user.Id,
+                Name = user.Name,
+                Email = user.Email,
+                Role = user.Role,
+                RefreshToken = user.RefreshToken
+            };
+        }
+
+        public async Task<UserResponseDto> RefreshTokensAsync(string refreshToken)
+        {
+            var user = await service.Users.FirstOrDefaultAsync(x => x.RefreshToken == refreshToken);
+            if (user == null) return null!;
+            return await CreateUserResponse(user);
         }
 
     }

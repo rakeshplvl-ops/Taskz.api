@@ -5,6 +5,9 @@ using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using System.Text;
 using Taskz.api.Data;
+using Taskz.api.Middleware;
+using Taskz.api.Repositories;
+using Taskz.api.Repositories.Interfaces;
 using Taskz.api.Services;
 using Taskz.api.Services.Interfaces;
 using Taskz.api.Services.MapperProfle;
@@ -21,9 +24,19 @@ builder.Services.AddAutoMapper(cfg =>
 {
     cfg.AddProfile<AutoMapperProfile>();
 });
-builder.Services.AddDbContext<DataService>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("SQLServerConnection")));
+builder.Services.AddDbContext<TaskDbContext>(options => options.UseSqlServer(
+    builder.Configuration.GetConnectionString("SQLServerConnection"),
+    sqlOptions =>
+    {
+        sqlOptions.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(10),
+            errorNumbersToAdd: null
+        );
+    }));
 builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<ITasksService, TasksService>();
+builder.Services.AddScoped<ITasksService, TaskService>();
+builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).
     AddJwtBearer(options =>
@@ -54,15 +67,14 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-    app.MapScalarApiReference(options =>
-    {
-        options.Title = "Task API";
-    });
 
-}
+app.MapOpenApi();
+app.MapScalarApiReference(options =>
+{
+    options.Title = "Task API";
+});
+
+app.UseMiddleware<ExceptionMiddleware>();
 
 app.UseHttpsRedirection();
 

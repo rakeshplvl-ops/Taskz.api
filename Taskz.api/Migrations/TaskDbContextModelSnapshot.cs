@@ -3,7 +3,6 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Taskz.api.Data;
 
@@ -11,12 +10,10 @@ using Taskz.api.Data;
 
 namespace Taskz.api.Migrations
 {
-    [DbContext(typeof(DataService))]
-    [Migration("20260408131830_RoleAdded")]
-    partial class RoleAdded
+    [DbContext(typeof(TaskDbContext))]
+    partial class TaskDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -50,7 +47,10 @@ namespace Taskz.api.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TaskNumber")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TaskNumber"));
 
                     b.Property<bool>("TaskStatus")
                         .HasColumnType("bit");

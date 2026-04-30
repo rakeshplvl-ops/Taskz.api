@@ -11,8 +11,9 @@ namespace Taskz.api.Controllers
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]
-    public class TasksController(ITasksService tasksService) : ControllerBase
+    public class TasksController(ITasksService tasksService, ILogger<TasksController> _logger) : ControllerBase
     {
+
         [HttpGet("GetTasks")]
         public async Task<ActionResult<IEnumerable<string>>> GetAllTasks()
         {
@@ -35,6 +36,7 @@ namespace Taskz.api.Controllers
         [HttpDelete("DeleteTask/{id}")] 
         public async Task<ActionResult<TaskWork>> DeleteTask(string id)
         {
+            _logger.LogInformation("Deleting task: {TaskName}", id);
             if (id is null) return BadRequest("Task cannot be null");
             var result = await tasksService.DeleteTaskAsync(id);
             if (!result) return BadRequest("No tasks found");
@@ -44,25 +46,24 @@ namespace Taskz.api.Controllers
         [HttpPut("UpdateTask/{id}")] 
         public async Task<ActionResult<TaskWork>> UpdateTask(string id, TaskRequestDto task)
         {
-            if (task is null) return BadRequest("Task cannot be null");
+            _logger.LogInformation("Updating task: {TaskName}", task.TaskName);
             var result = await tasksService.UpdateTaskAsync(id, task);
             if (result is null) return BadRequest("No tasks found");
+            _logger.LogInformation("Updated task: {TaskName}", task.TaskName);
             return Ok(result);
         }
 
         [HttpPost("CreateTask")] 
         public async Task<ActionResult<TaskWork>> CreateTask(TaskRequestDto task)
         {
-            if (task is null) return BadRequest("Task cannot be null");
+            _logger.LogInformation("Creating task: {TaskName}", task.TaskName);
             var result = await tasksService.CreateTaskAsync(task);
             if (result is null) return BadRequest("No tasks found");
-            return Ok(result);
-        }
-
-        [HttpGet("test-delete/{id}")]
-        public IActionResult TestDelete(string id)
-        {
-            return Ok("Hit");
+            return Ok(new
+            {
+                message = "Task created successfully",
+                data = result
+            });
         }
     }
 }

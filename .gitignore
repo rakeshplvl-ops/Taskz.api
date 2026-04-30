@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/Taskz.api/appsettings.Development.json
+/Taskz.api/appsettings.Production.json
+/Taskz.api/appsettings.Development.json
+/Taskz.api/appsettings.Development.json
