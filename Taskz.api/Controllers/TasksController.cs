@@ -34,17 +34,16 @@ namespace Taskz.api.Controllers
         }
 
         [HttpDelete("DeleteTask/{id}")] 
-        public async Task<ActionResult<TaskWork>> DeleteTask(string id)
+        public async Task<ActionResult<TaskWork>> DeleteTask(Guid id)
         {
             _logger.LogInformation("Deleting task: {TaskName}", id);
-            if (id is null) return BadRequest("Task cannot be null");
             var result = await tasksService.DeleteTaskAsync(id);
             if (!result) return BadRequest("No tasks found");
             return Ok("Task deleted successfully");
         }
 
         [HttpPut("UpdateTask/{id}")] 
-        public async Task<ActionResult<TaskWork>> UpdateTask(string id, TaskRequestDto task)
+        public async Task<ActionResult<TaskWork>> UpdateTask(Guid id, TaskRequestDto task)
         {
             _logger.LogInformation("Updating task: {TaskName}", task.TaskName);
             var result = await tasksService.UpdateTaskAsync(id, task);

@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Taskz.api.Dtos;
 using Taskz.api.Services.Interfaces;
@@ -12,7 +13,7 @@ namespace Taskz.api.Controllers
         [HttpPost("register")] 
         public async Task<IActionResult> Register(UserRequestDto userDto)
         {
-            if (userDto is null || string.IsNullOrEmpty(userDto.Username) || string.IsNullOrEmpty(userDto.Password)) return BadRequest("User cannot be null");
+            if (userDto is null) return BadRequest("User cannot be null");
 
             var newUSer = await _userService.RegisterUserAsync(userDto);
 
@@ -39,14 +40,15 @@ namespace Taskz.api.Controllers
         public async Task<IActionResult> GetUserByRefreshToken([FromBody]string token)
         {
             var user = await _userService.GetUserByRefreshToken(token);
-            if (user is null) return BadRequest("User cannot be null");
+            if (user is null) return BadRequest("Bad request, login again ..!");
             return Ok(user);
         }
 
+        [Authorize]
         [HttpPut("update")]
         public async Task<IActionResult> UpdateUser([FromBody] UpdateUserDto updatedUser)
         {
-            if (updatedUser is null || updatedUser.Id <= 0) return BadRequest("Invalid user data");
+            if (updatedUser is null) return BadRequest("Invalid user data");
 
             var result = await _userService.UpdateUserAsync(updatedUser);
             if (result is null) return NotFound("User not found");
@@ -58,7 +60,7 @@ namespace Taskz.api.Controllers
         public async Task<IActionResult> RefreshToken([FromBody] RefreshRequest request)
         {
             var result = await _userService.RefreshTokensAsync(request.RefreshToken);
-            if (result is null) return NotFound("User not found");
+            if (result is null) return BadRequest("Bad request, login again ..!");
             return Ok(result);
         }
     }

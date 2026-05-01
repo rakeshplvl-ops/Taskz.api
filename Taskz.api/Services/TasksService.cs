@@ -29,7 +29,7 @@ namespace Taskz.api.Services
             return await _repository.CreateAsync(taskWork);
         }
 
-        public async Task<bool> DeleteTaskAsync(string id)
+        public async Task<bool> DeleteTaskAsync(Guid id)
         {
             return await _repository.DeleteAsync(id);
         }
@@ -45,12 +45,12 @@ namespace Taskz.api.Services
             return tasks.FirstOrDefault(t => t.TaskName == name);
         }
 
-        public async Task<TaskWork?> GetTaskByIdAsync(string id)
+        public async Task<TaskWork?> GetTaskByIdAsync(Guid id)
         {
             return await _repository.GetByIdAsync(id);
         }
 
-        public async Task<TaskWork?> UpdateTaskAsync(string id, TaskRequestDto task)
+        public async Task<TaskWork?> UpdateTaskAsync(Guid id, TaskRequestDto task)
         {
             if (task == null || string.IsNullOrEmpty(task.TaskName))
                 return null!;

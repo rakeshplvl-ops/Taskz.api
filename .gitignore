@@ -365,3 +365,5 @@ FodyWeavers.xsd
 /Taskz.api/appsettings.Production.json
 /Taskz.api/appsettings.Development.json
 /Taskz.api/appsettings.Development.json
+/Taskz.api/.dotnet-home/.dotnet
+/Taskz.api/Taskz.api.http

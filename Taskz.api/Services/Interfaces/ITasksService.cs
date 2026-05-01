@@ -7,9 +7,9 @@ namespace Taskz.api.Services.Interfaces
     {
         Task<IEnumerable<TaskWork>> GetAllTasksAsync();
         Task<TaskWork?> GetTaskByNameAsync(string name);
-        Task<TaskWork?> GetTaskByIdAsync(string name);
+        Task<TaskWork?> GetTaskByIdAsync(Guid Id);
         Task<TaskWork?> CreateTaskAsync(TaskRequestDto task);
-        Task<TaskWork?> UpdateTaskAsync(string id, TaskRequestDto task);
-        Task<bool> DeleteTaskAsync(string name);
+        Task<TaskWork?> UpdateTaskAsync(Guid id, TaskRequestDto task);
+        Task<bool> DeleteTaskAsync(Guid name);
     }
 }

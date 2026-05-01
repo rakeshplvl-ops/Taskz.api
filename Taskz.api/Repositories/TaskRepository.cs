@@ -19,7 +19,7 @@ namespace Taskz.api.Repositories
             return await _context.Tasks.ToListAsync();
         }
 
-        public async Task<TaskWork?> GetByIdAsync(string id)
+        public async Task<TaskWork?> GetByIdAsync(Guid id)
         {
             return await _context.Tasks.FindAsync(id);
         }
@@ -31,7 +31,7 @@ namespace Taskz.api.Repositories
             return task;
         }
 
-        public async Task<TaskWork?> UpdateAsync(string id, TaskWork task)
+        public async Task<TaskWork?> UpdateAsync(Guid id, TaskWork task)
         {
             var existing = await _context.Tasks.FindAsync(id);
             if (existing == null) return null;
@@ -47,7 +47,7 @@ namespace Taskz.api.Repositories
             return existing;
         }
 
-        public async Task<bool> DeleteAsync(string id)
+        public async Task<bool> DeleteAsync(Guid id)
         {
             var task = await _context.Tasks.FindAsync(id);
             if (task == null) return false;

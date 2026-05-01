@@ -12,8 +12,8 @@ using Taskz.api.Data;
 namespace Taskz.api.Migrations
 {
     [DbContext(typeof(TaskDbContext))]
-    [Migration("20260430211959_Allatoncefornewdbaz")]
-    partial class Allatoncefornewdbaz
+    [Migration("20260501130936_DroppeddbandAddingagain")]
+    partial class DroppeddbandAddingagain
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -65,11 +65,14 @@ namespace Taskz.api.Migrations
 
             modelBuilder.Entity("Taskz.api.Models.User", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Contact")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
                         .IsRequired()

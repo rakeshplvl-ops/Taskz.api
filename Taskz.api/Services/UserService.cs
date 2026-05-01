@@ -34,6 +34,7 @@ namespace Taskz.api.Services
             if (await service.Users.AnyAsync(x => x.Name == user.Username)) return null!;
             var newUser = new User();
 
+            newUser.Id = Guid.NewGuid();
             newUser.Name = user.Username;
             newUser.PassHash = new PasswordHasher<User>().HashPassword(newUser, user.Password);
             await service.Users.AddAsync(newUser);
@@ -98,13 +99,14 @@ namespace Taskz.api.Services
         public async Task<GetUserByRefreshTokenResponseDto> GetUserByRefreshToken(string token)
         {
             var User = await service.Users.FirstOrDefaultAsync(x => x.RefreshToken == token);
-            if (User == null) return null!;
+            if (User == null || User.RefreshTokenExpiryTime < DateTime.UtcNow) return null!;
             GetUserByRefreshTokenResponseDto response = new GetUserByRefreshTokenResponseDto()
             {
                 RefreshToken = await GenerateRefreshToken(User),
                 Id = User.Id,
                 Name = User.Name,
                 Email = User.Email,
+                Contact = User.Contact,
                 Role = User.Role
             };
             return response;
@@ -117,8 +119,7 @@ namespace Taskz.api.Services
 
             if (!string.IsNullOrEmpty(updatedUser.Name)) user.Name = updatedUser.Name;
             if (!string.IsNullOrEmpty(updatedUser.Email)) user.Email = updatedUser.Email;
-            if (!string.IsNullOrEmpty(updatedUser.Role)) user.Role = updatedUser.Role;
-
+            if (!string.IsNullOrEmpty(updatedUser.Contact)) user.Contact = updatedUser.Contact;
             await service.SaveChangesAsync();
 
             return new GetUserByRefreshTokenResponseDto()
@@ -126,6 +127,7 @@ namespace Taskz.api.Services
                 Id = user.Id,
                 Name = user.Name,
                 Email = user.Email,
+                Contact = user.Contact,
                 Role = user.Role,
                 RefreshToken = user.RefreshToken
             };
@@ -134,7 +136,7 @@ namespace Taskz.api.Services
         public async Task<UserResponseDto> RefreshTokensAsync(string refreshToken)
         {
             var user = await service.Users.FirstOrDefaultAsync(x => x.RefreshToken == refreshToken);
-            if (user == null) return null!;
+            if (user == null || user.RefreshTokenExpiryTime < DateTime.UtcNow) return null!;
             return await CreateUserResponse(user);
         }
 

@@ -1,8 +1,12 @@
-﻿namespace Taskz.api.Dtos
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Taskz.api.Dtos
 {
     public class UserRequestDto
     {
+        [Required]
         public string Username { get; set; }
+        [Required]
         public string Password { get; set; }
     }
 }

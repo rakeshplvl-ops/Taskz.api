@@ -13,6 +13,10 @@ namespace Taskz.api.Data
             modelBuilder.Entity<TaskWork>()
                 .Property(t => t.TaskNumber)
                 .ValueGeneratedOnAdd();
+
+            modelBuilder.Entity<User>()
+                .Property(u => u.Id)
+                .HasDefaultValueSql("NEWID()");
         }
     }
 }
