@@ -102,7 +102,6 @@ namespace Taskz.api.Services
             if (User == null || User.RefreshTokenExpiryTime < DateTime.UtcNow) return null!;
             GetUserByRefreshTokenResponseDto response = new GetUserByRefreshTokenResponseDto()
             {
-                RefreshToken = await GenerateRefreshToken(User),
                 Id = User.Id,
                 Name = User.Name,
                 Email = User.Email,
@@ -129,7 +128,6 @@ namespace Taskz.api.Services
                 Email = user.Email,
                 Contact = user.Contact,
                 Role = user.Role,
-                RefreshToken = user.RefreshToken
             };
         }
 

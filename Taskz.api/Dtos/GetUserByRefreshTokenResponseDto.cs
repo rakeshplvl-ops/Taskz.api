@@ -10,6 +10,5 @@ namespace Taskz.api.Dtos
         public string Email { get; set; } = string.Empty;
         public string Contact { get; set; } = string.Empty;
         public string Role { get; set; } = "customer";
-        public string RefreshToken { get; set; } = string.Empty;
     }
 }
