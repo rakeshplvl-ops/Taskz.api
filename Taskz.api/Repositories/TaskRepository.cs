@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Taskz.api.Data;
 using Taskz.api.Models;
 using Taskz.api.Repositories.Interfaces;
@@ -14,14 +14,14 @@ namespace Taskz.api.Repositories
             _context = context;
         }
 
-        public async Task<List<TaskWork>> GetAllAsync()
+        public async Task<List<TaskWork>> GetAllAsync(Guid userId)
         {
-            return await _context.Tasks.ToListAsync();
+            return await _context.Tasks.Where(t => t.UserId == userId).ToListAsync();
         }
 
-        public async Task<TaskWork?> GetByIdAsync(Guid id)
+        public async Task<TaskWork?> GetByIdAsync(Guid id, Guid userId)
         {
-            return await _context.Tasks.FindAsync(id);
+            return await _context.Tasks.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
         }
 
         public async Task<TaskWork> CreateAsync(TaskWork task)
@@ -31,9 +31,9 @@ namespace Taskz.api.Repositories
             return task;
         }
 
-        public async Task<TaskWork?> UpdateAsync(Guid id, TaskWork task)
+        public async Task<TaskWork?> UpdateAsync(Guid id, Guid userId, TaskWork task)
         {
-            var existing = await _context.Tasks.FindAsync(id);
+            var existing = await _context.Tasks.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
             if (existing == null) return null;
 
             existing.TaskName = task.TaskName;
@@ -47,9 +47,9 @@ namespace Taskz.api.Repositories
             return existing;
         }
 
-        public async Task<bool> DeleteAsync(Guid id)
+        public async Task<bool> DeleteAsync(Guid id, Guid userId)
         {
-            var task = await _context.Tasks.FindAsync(id);
+            var task = await _context.Tasks.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
             if (task == null) return false;
 
             _context.Tasks.Remove(task);

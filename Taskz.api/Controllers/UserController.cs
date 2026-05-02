@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Taskz.api.Dtos;
@@ -50,8 +50,14 @@ namespace Taskz.api.Controllers
         {
             if (updatedUser is null) return BadRequest("Invalid user data");
 
-            var result = await _userService.UpdateUserAsync(updatedUser);
-            if (result is null) return NotFound("User not found");
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim, out var currentUserId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _userService.UpdateUserAsync(updatedUser, currentUserId);
+            if (result is null) return NotFound("User not found or unauthorized");
 
             return Ok(result);
         }

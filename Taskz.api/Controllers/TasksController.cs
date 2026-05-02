@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Taskz.api.Dtos;
@@ -15,54 +15,65 @@ namespace Taskz.api.Controllers
     {
 
         [HttpGet("GetTasks")]
-        public async Task<ActionResult<IEnumerable<string>>> GetAllTasks()
+        public async Task<ActionResult<IEnumerable<TaskWork>>> GetAllTasks()
         {
-            var result = await tasksService.GetAllTasksAsync();
-            if (result is null) return BadRequest("No tasks found");
-
+            var userId = GetUserId();
+            var result = await tasksService.GetAllTasksAsync(userId);
             return Ok(result);
         }
 
-        [HttpGet("GetTask/{name}")] 
-        public async Task<ActionResult<TaskWork>> GetTask(string name)
+        [HttpGet("GetTask/{taskid}")] 
+        public async Task<ActionResult<TaskWork>> GetTask(Guid taskid)
         {
-            if (name is null) return BadRequest("Task cannot be null");
-            var result = await tasksService.GetTaskByNameAsync(name);
-            if (result is null) return BadRequest("No tasks found");
+            var userId = GetUserId();
+            var result = await tasksService.GetTaskByIdAsync(taskid, userId);
+            if (result is null) return NotFound("Task not found");
 
             return Ok(result);
         }
 
         [HttpDelete("DeleteTask/{id}")] 
-        public async Task<ActionResult<TaskWork>> DeleteTask(Guid id)
+        public async Task<ActionResult> DeleteTask(Guid id)
         {
-            _logger.LogInformation("Deleting task: {TaskName}", id);
-            var result = await tasksService.DeleteTaskAsync(id);
-            if (!result) return BadRequest("No tasks found");
+            var userId = GetUserId();
+            _logger.LogInformation("Deleting task: {TaskId} for user {UserId}", id, userId);
+            var result = await tasksService.DeleteTaskAsync(id, userId);
+            if (!result) return NotFound("Task not found or unauthorized");
             return Ok("Task deleted successfully");
         }
 
         [HttpPut("UpdateTask/{id}")] 
         public async Task<ActionResult<TaskWork>> UpdateTask(Guid id, TaskRequestDto task)
         {
-            _logger.LogInformation("Updating task: {TaskName}", task.TaskName);
-            var result = await tasksService.UpdateTaskAsync(id, task);
-            if (result is null) return BadRequest("No tasks found");
-            _logger.LogInformation("Updated task: {TaskName}", task.TaskName);
+            var userId = GetUserId();
+            _logger.LogInformation("Updating task: {TaskName} for user {UserId}", task.TaskName, userId);
+            var result = await tasksService.UpdateTaskAsync(id, task, userId);
+            if (result is null) return NotFound("Task not found or unauthorized");
             return Ok(result);
         }
 
         [HttpPost("CreateTask")] 
         public async Task<ActionResult<TaskWork>> CreateTask(TaskRequestDto task)
         {
-            _logger.LogInformation("Creating task: {TaskName}", task.TaskName);
-            var result = await tasksService.CreateTaskAsync(task);
-            if (result is null) return BadRequest("No tasks found");
+            var userId = GetUserId();
+            _logger.LogInformation("Creating task: {TaskName} for user {UserId}", task.TaskName, userId);
+            var result = await tasksService.CreateTaskAsync(task, userId);
+            if (result is null) return BadRequest("Task creation failed");
             return Ok(new
             {
                 message = "Task created successfully",
                 data = result
             });
+        }
+
+        private Guid GetUserId()
+        {
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim, out var userId))
+            {
+                throw new UnauthorizedAccessException("User ID not found in token");
+            }
+            return userId;
         }
     }
 }

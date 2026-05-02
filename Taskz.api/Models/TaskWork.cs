@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Taskz.api.Models
 {
@@ -13,5 +13,7 @@ namespace Taskz.api.Models
         public bool TaskStatus { get; set; }
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }
+        public Guid UserId { get; set; }
+        public User? User { get; set; }
     }
 }

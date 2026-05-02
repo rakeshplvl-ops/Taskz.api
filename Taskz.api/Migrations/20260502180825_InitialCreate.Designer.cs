@@ -12,8 +12,8 @@ using Taskz.api.Data;
 namespace Taskz.api.Migrations
 {
     [DbContext(typeof(TaskDbContext))]
-    [Migration("20260501130936_DroppeddbandAddingagain")]
-    partial class DroppeddbandAddingagain
+    [Migration("20260502180825_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -58,7 +58,12 @@ namespace Taskz.api.Migrations
                     b.Property<bool>("TaskStatus")
                         .HasColumnType("bit");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Tasks");
                 });
@@ -100,6 +105,22 @@ namespace Taskz.api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Taskz.api.Models.TaskWork", b =>
+                {
+                    b.HasOne("Taskz.api.Models.User", "User")
+                        .WithMany("Tasks")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Taskz.api.Models.User", b =>
+                {
+                    b.Navigation("Tasks");
                 });
 #pragma warning restore 612, 618
         }

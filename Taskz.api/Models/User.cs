@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Taskz.api.Models
 {
@@ -13,5 +13,6 @@ namespace Taskz.api.Models
         public string Role { get; set; } = "customer";
         public string RefreshToken { get; set; } = string.Empty;
         public DateTime? RefreshTokenExpiryTime { get; set; }
+        public ICollection<TaskWork> Tasks { get; set; } = new List<TaskWork>();
     }
 }

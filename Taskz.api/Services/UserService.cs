@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -36,6 +36,8 @@ namespace Taskz.api.Services
 
             newUser.Id = Guid.NewGuid();
             newUser.Name = user.Username;
+            newUser.Email = user.Email ?? string.Empty;
+            newUser.Contact = user.Contact ?? string.Empty;
             newUser.PassHash = new PasswordHasher<User>().HashPassword(newUser, user.Password);
             await service.Users.AddAsync(newUser);
             await service.SaveChangesAsync();
@@ -111,8 +113,10 @@ namespace Taskz.api.Services
             return response;
         }
 
-        public async Task<GetUserByRefreshTokenResponseDto> UpdateUserAsync(UpdateUserDto updatedUser)
+        public async Task<GetUserByRefreshTokenResponseDto> UpdateUserAsync(UpdateUserDto updatedUser, Guid currentUserId)
         {
+            if (updatedUser.Id != currentUserId) return null!; // Security check
+
             var user = await service.Users.FindAsync(updatedUser.Id);
             if (user == null) return null!;
 
