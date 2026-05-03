@@ -17,7 +17,7 @@ namespace Taskz.api.Services
         public async Task<UserResponseDto> LoginUserAsync(UserRequestDto user)
         {
             if(user == null) return null!;
-            var userData = await service.Users.FirstOrDefaultAsync(u => u.Name == user.Username);
+            var userData = await service.Users.FirstOrDefaultAsync(u => u.Username == user.Username);
             if (userData != null)
             {
                 var passhashResult = new PasswordHasher<User>().VerifyHashedPassword(userData, userData.PassHash, user.Password);
@@ -31,11 +31,12 @@ namespace Taskz.api.Services
 
         public async Task<User> RegisterUserAsync(UserRequestDto user)
         {
-            if (await service.Users.AnyAsync(x => x.Name == user.Username)) return null!;
+            if (await service.Users.AnyAsync(x => x.Username == user.Username)) return null!;
             var newUser = new User();
 
             newUser.Id = Guid.NewGuid();
-            newUser.Name = user.Username;
+            newUser.Username = user.Username;
+            newUser.DisplayName = user.DisplayName ?? string.Empty;
             newUser.Email = user.Email ?? string.Empty;
             newUser.Contact = user.Contact ?? string.Empty;
             newUser.PassHash = new PasswordHasher<User>().HashPassword(newUser, user.Password);
@@ -79,7 +80,7 @@ namespace Taskz.api.Services
             var audience = config["Jwt:Audience"];
             var claims = new[]
             {
-                new Claim(ClaimTypes.Name, userData.Name),
+                new Claim(ClaimTypes.Name, userData.Username),
                 new Claim(ClaimTypes.NameIdentifier, userData.Id.ToString()),
                 new Claim(ClaimTypes.Email, userData.Email),
             };
@@ -105,7 +106,8 @@ namespace Taskz.api.Services
             GetUserByRefreshTokenResponseDto response = new GetUserByRefreshTokenResponseDto()
             {
                 Id = User.Id,
-                Name = User.Name,
+                Username = User.Username,
+                DisplayName = User.DisplayName,
                 Email = User.Email,
                 Contact = User.Contact,
                 Role = User.Role
@@ -120,7 +122,8 @@ namespace Taskz.api.Services
             var user = await service.Users.FindAsync(updatedUser.Id);
             if (user == null) return null!;
 
-            if (!string.IsNullOrEmpty(updatedUser.Name)) user.Name = updatedUser.Name;
+            if (!string.IsNullOrEmpty(updatedUser.Username)) user.Username = updatedUser.Username;
+            if (!string.IsNullOrEmpty(updatedUser.DisplayName)) user.DisplayName = updatedUser.DisplayName;
             if (!string.IsNullOrEmpty(updatedUser.Email)) user.Email = updatedUser.Email;
             if (!string.IsNullOrEmpty(updatedUser.Contact)) user.Contact = updatedUser.Contact;
             await service.SaveChangesAsync();
@@ -128,7 +131,8 @@ namespace Taskz.api.Services
             return new GetUserByRefreshTokenResponseDto()
             {
                 Id = user.Id,
-                Name = user.Name,
+                Username = user.Username,
+                DisplayName = user.DisplayName,
                 Email = user.Email,
                 Contact = user.Contact,
                 Role = user.Role,
