@@ -126,6 +126,7 @@ namespace Taskz.api.Services
             if (!string.IsNullOrEmpty(updatedUser.DisplayName)) user.DisplayName = updatedUser.DisplayName;
             if (!string.IsNullOrEmpty(updatedUser.Email)) user.Email = updatedUser.Email;
             if (!string.IsNullOrEmpty(updatedUser.Contact)) user.Contact = updatedUser.Contact;
+            if (!string.IsNullOrEmpty(updatedUser.Password)) user.PassHash = new PasswordHasher<User>().HashPassword(user, updatedUser.Password);
             await service.SaveChangesAsync();
 
             return new GetUserByRefreshTokenResponseDto()
